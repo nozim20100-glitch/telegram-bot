@@ -19,6 +19,54 @@ def main_keyboard(user_id: int) -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
 
+def apks_reply_keyboard() -> ReplyKeyboardMarkup:
+    """APK nomlarini 2 ustunli reply keyboard sifatida qaytaradi."""
+    apks = db.get_all_apks()
+    rows = []
+    row = []
+    for apk in apks:
+        row.append(KeyboardButton(text=apk["name"]))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([KeyboardButton(text="🔙 Orqaga")])
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
+
+
+def videos_reply_keyboard() -> ReplyKeyboardMarkup:
+    """Video sarlavhalarini 2 ustunli reply keyboard sifatida qaytaradi."""
+    videos = db.get_all_videos()
+    rows = []
+    row = []
+    for v in videos:
+        row.append(KeyboardButton(text=v["title"]))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([KeyboardButton(text="🔙 Orqaga")])
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
+
+
+def posts_reply_keyboard() -> ReplyKeyboardMarkup:
+    """Post sarlavhalarini 2 ustunli reply keyboard sifatida qaytaradi."""
+    posts = db.get_all_posts()
+    rows = []
+    row = []
+    for p in posts:
+        row.append(KeyboardButton(text=p["title"]))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([KeyboardButton(text="🔙 Orqaga")])
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
+
+
 ADMIN_KEYBOARD = ReplyKeyboardMarkup(
     keyboard=[
         # APK bo'limi

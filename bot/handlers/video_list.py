@@ -1,54 +1,50 @@
 from aiogram import Router, F
-from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import Message
 
 import database as db
+from keyboards import main_keyboard, videos_reply_keyboard
 
 router = Router()
 
 
-def _videos_grid() -> InlineKeyboardMarkup:
-    videos = db.get_all_videos()
-    buttons = []
-    row = []
-    for v in videos:
-        row.append(InlineKeyboardButton(text=v["title"], callback_data=f"vid:{v['id']}"))
-        if len(row) == 2:
-            buttons.append(row)
-            row = []
-    if row:
-        buttons.append(row)
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
+class BrowseVideoState(StatesGroup):
+    selecting = State()
 
 
 @router.message(F.text == "🎬 Videolar")
-async def show_videos(message: Message) -> None:
+async def show_all_videos(message: Message, state: FSMContext) -> None:
     videos = db.get_all_videos()
     if not videos:
         await message.answer("📭 Hozircha hech qanday video mavjud emas.")
         return
-    await message.answer(
-        "🎬 <b>Videoni tanlang:</b>",
-        reply_markup=_videos_grid(),
-        parse_mode="HTML",
-    )
+    await state.set_state(BrowseVideoState.selecting)
+    await message.answer("🎬 <b>Videoni tanlang:</b>",
+                         reply_markup=videos_reply_keyboard(),
+                         parse_mode="HTML")
 
 
-@router.callback_query(F.data.startswith("vid:"))
-async def send_video_detail(callback: CallbackQuery) -> None:
-    vid_id = int(callback.data.split(":")[1])
-    vid = db.get_video_by_id(vid_id)
+@router.message(BrowseVideoState.selecting, F.text)
+async def video_selected(message: Message, state: FSMContext) -> None:
+    text = message.text.strip()
 
-    if not vid:
-        await callback.answer("❌ Video topilmadi.", show_alert=True)
+    if text == "🔙 Orqaga":
+        await state.clear()
+        await message.answer("🏠 Asosiy menyu",
+                             reply_markup=main_keyboard(message.from_user.id))
         return
 
-    await callback.answer()
+    videos = db.get_all_videos()
+    vid = next((v for v in videos if v["title"] == text), None)
+    if not vid:
+        return
 
     caption = f"🎬 <b>{vid['title']}</b>"
     if vid["description"]:
         caption += f"\n\n📄 {vid['description']}"
 
-    await callback.message.answer_video(
+    await message.answer_video(
         video=vid["file_id"],
         caption=caption,
         parse_mode="HTML",

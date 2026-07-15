@@ -1,58 +1,54 @@
 from aiogram import Router, F
-from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import Message
 
 import database as db
+from keyboards import main_keyboard, posts_reply_keyboard
 
 router = Router()
 
 
-def _posts_grid() -> InlineKeyboardMarkup:
-    posts = db.get_all_posts()
-    buttons = []
-    row = []
-    for p in posts:
-        row.append(InlineKeyboardButton(text=p["title"], callback_data=f"post:{p['id']}"))
-        if len(row) == 2:
-            buttons.append(row)
-            row = []
-    if row:
-        buttons.append(row)
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
+class BrowsePostState(StatesGroup):
+    selecting = State()
 
 
 @router.message(F.text == "📝 Yozuvlar")
-async def show_posts(message: Message) -> None:
+async def show_all_posts(message: Message, state: FSMContext) -> None:
     posts = db.get_all_posts()
     if not posts:
         await message.answer("📭 Hozircha hech qanday yozuv mavjud emas.")
         return
-    await message.answer(
-        "📝 <b>Yozuvni tanlang:</b>",
-        reply_markup=_posts_grid(),
-        parse_mode="HTML",
-    )
+    await state.set_state(BrowsePostState.selecting)
+    await message.answer("📝 <b>Yozuvni tanlang:</b>",
+                         reply_markup=posts_reply_keyboard(),
+                         parse_mode="HTML")
 
 
-@router.callback_query(F.data.startswith("post:"))
-async def send_post_detail(callback: CallbackQuery) -> None:
-    post_id = int(callback.data.split(":")[1])
-    post = db.get_post_by_id(post_id)
+@router.message(BrowsePostState.selecting, F.text)
+async def post_selected(message: Message, state: FSMContext) -> None:
+    text = message.text.strip()
 
-    if not post:
-        await callback.answer("❌ Post topilmadi.", show_alert=True)
+    if text == "🔙 Orqaga":
+        await state.clear()
+        await message.answer("🏠 Asosiy menyu",
+                             reply_markup=main_keyboard(message.from_user.id))
         return
 
-    await callback.answer()
+    posts = db.get_all_posts()
+    post = next((p for p in posts if p["title"] == text), None)
+    if not post:
+        return
 
-    text = f"📝 <b>{post['title']}</b>"
+    body = f"📝 <b>{post['title']}</b>"
     if post["content"]:
-        text += f"\n\n{post['content']}"
+        body += f"\n\n{post['content']}"
 
     if post["photo_file_id"]:
-        await callback.message.answer_photo(
+        await message.answer_photo(
             photo=post["photo_file_id"],
-            caption=text,
+            caption=body,
             parse_mode="HTML",
         )
     else:
-        await callback.message.answer(text, parse_mode="HTML")
+        await message.answer(body, parse_mode="HTML")
