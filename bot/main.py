@@ -3,7 +3,10 @@ import logging
 import os
 
 from aiogram import Bot, Dispatcher
-from handlers import start
+from aiogram.fsm.storage.memory import MemoryStorage
+
+from database import init_db
+from handlers import admin, apk_list, start
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,10 +20,16 @@ async def main() -> None:
     if not bot_token:
         raise ValueError("BOT_TOKEN muhit o'zgaruvchisi topilmadi!")
 
-    bot = Bot(token=bot_token)
-    dp = Dispatcher()
+    # Ma'lumotlar bazasini ishga tushirish
+    init_db()
+    logger.info("Ma'lumotlar bazasi tayyor.")
 
-    # Handlerlarni ro'yxatdan o'tkazish
+    bot = Bot(token=bot_token)
+    dp = Dispatcher(storage=MemoryStorage())
+
+    # Handlerlarni ro'yxatdan o'tkazish (tartib muhim)
+    dp.include_router(admin.router)
+    dp.include_router(apk_list.router)
     dp.include_router(start.router)
 
     logger.info("Bot ishga tushmoqda...")

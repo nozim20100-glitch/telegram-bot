@@ -1,15 +1,14 @@
-from aiogram import Router, F
+from aiogram import Router
 from aiogram.filters import CommandStart
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
 
 router = Router()
 
-menu = ReplyKeyboardMarkup(
+MAIN_KEYBOARD = ReplyKeyboardMarkup(
     keyboard=[
         [KeyboardButton(text="📱 APKlar")],
-        [KeyboardButton(text="ℹ️ Ma'lumot")]
     ],
-    resize_keyboard=True
+    resize_keyboard=True,
 )
 
 
@@ -19,24 +18,9 @@ async def cmd_start(message: Message) -> None:
     ism = user.full_name if user else "Foydalanuvchi"
 
     matn = (
-        f"👋 Assalomu alaykum, {ism}!\n\n"
+        f"👋 Assalomu alaykum, <b>{ism}</b>!\n\n"
         "🤖 Botga xush kelibsiz!\n\n"
-        "Kerakli bo'limni pastdagi menyudan tanlang."
+        "📱 Quyidagi menyudan APKlarni yuklab olishingiz mumkin."
     )
 
-    await message.answer(matn, reply_markup=menu)
-
-
-@router.message(F.text == "📱 APKlar")
-async def apklar(message: Message):
-    await message.answer(
-        "📱 APKlar bo'limi.\n\n"
-        "Hozircha APK qo'shilmagan."
-    )
-
-
-@router.message(F.text == "ℹ️ Ma'lumot")
-async def malumot(message: Message):
-    await message.answer(
-        "ℹ️ Bu bot APK fayllarni tarqatish uchun yaratilgan."
-    )
+    await message.answer(matn, reply_markup=MAIN_KEYBOARD, parse_mode="HTML")
