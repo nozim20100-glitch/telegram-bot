@@ -6,22 +6,30 @@ import database as db
 router = Router()
 
 
+def _grid(items: list, callback_prefix: str, name_key: str = "name", id_key: str = "id") -> list:
+    """Elementlarni 2 ustunli grid qatorlarga ajratadi."""
+    buttons = []
+    row = []
+    for item in items:
+        row.append(InlineKeyboardButton(text=item[name_key], callback_data=f"{callback_prefix}:{item[id_key]}"))
+        if len(row) == 2:
+            buttons.append(row)
+            row = []
+    if row:
+        buttons.append(row)
+    return buttons
+
+
 def _apks_in_cat_inline(category_id: int) -> InlineKeyboardMarkup:
     apks = db.get_apks_by_category(category_id)
-    buttons = [
-        [InlineKeyboardButton(text=a["name"], callback_data=f"apk:{a['id']}")]
-        for a in apks
-    ]
-    buttons.append([InlineKeyboardButton(text="🔙 Kategoriyalarga", callback_data="backtocats")])
+    buttons = _grid(apks, "apk")
+    buttons.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="backtocats")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
 def _categories_inline() -> InlineKeyboardMarkup:
     cats = db.get_all_categories()
-    buttons = [
-        [InlineKeyboardButton(text=f"📂 {c['name']}", callback_data=f"cat:{c['id']}")]
-        for c in cats
-    ]
+    buttons = _grid(cats, "cat")
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
@@ -42,7 +50,7 @@ async def show_categories(message: Message) -> None:
 async def back_to_categories(callback: CallbackQuery) -> None:
     cats = db.get_all_categories()
     if not cats:
-        await callback.message.edit_text("📭 Hozircha kategoriyalar mavjud emas.")
+        await callback.message.edit_text("📭 Kategoriyalar mavjud emas.")
         return
     await callback.message.edit_text(
         "📂 <b>Kategoriyani tanlang:</b>",
@@ -63,7 +71,7 @@ async def show_apks_in_category(callback: CallbackQuery) -> None:
         return
 
     await callback.message.edit_text(
-        f"📂 <b>{cat['name']}</b> — APKlar:\n\nBitta APKni tanlang:",
+        f"📂 <b>{cat['name']}</b>\n\nAPKni tanlang:",
         reply_markup=_apks_in_cat_inline(cat_id),
         parse_mode="HTML",
     )
@@ -84,8 +92,7 @@ async def send_apk_detail(callback: CallbackQuery) -> None:
     # Tavsif
     if apk["description"]:
         await callback.message.answer(
-            f"📦 <b>{apk['name']}</b>\n\n"
-            f"📄 <b>Tavsif:</b>\n{apk['description']}",
+            f"📦 <b>{apk['name']}</b>\n\n📄 {apk['description']}",
             parse_mode="HTML",
         )
 
@@ -93,7 +100,7 @@ async def send_apk_detail(callback: CallbackQuery) -> None:
     if apk["video_file_id"]:
         await callback.message.answer_video(
             video=apk["video_file_id"],
-            caption=f"🎥 <b>{apk['name']}</b> — ko'rgazma video",
+            caption=f"🎥 <b>{apk['name']}</b>",
             parse_mode="HTML",
         )
 
