@@ -11,23 +11,20 @@ ADMIN_ID = 8639222385
 
 def main_keyboard(user_id: int) -> ReplyKeyboardMarkup:
     rows = [[KeyboardButton(text="📱 APKlar")]]
+    if user_id == ADMIN_ID:
+        rows.append([KeyboardButton(text="⚙️ Admin panel")])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
 
-ADMIN_PANEL_KB = InlineKeyboardMarkup(inline_keyboard=[
-    [
-        InlineKeyboardButton(text="➕ APK qo'shish",    callback_data="ap:addapk"),
-        InlineKeyboardButton(text="📂 Kategoriya",       callback_data="ap:addcat"),
+ADMIN_KEYBOARD = ReplyKeyboardMarkup(
+    keyboard=[
+        [KeyboardButton(text="➕ APK qo'shish"),    KeyboardButton(text="📂 Kategoriya yaratish")],
+        [KeyboardButton(text="✏️ APK tahrirlash"),  KeyboardButton(text="🗑 APK o'chirish")],
+        [KeyboardButton(text="🎥 Video qo'shish"),  KeyboardButton(text="📝 Tavsif qo'shish")],
+        [KeyboardButton(text="🔙 Orqaga")],
     ],
-    [
-        InlineKeyboardButton(text="✏️ Tahrirlash",       callback_data="ap:edit"),
-        InlineKeyboardButton(text="🗑 O'chirish",        callback_data="ap:delete"),
-    ],
-    [
-        InlineKeyboardButton(text="🎥 Video qo'shish",   callback_data="ap:video"),
-        InlineKeyboardButton(text="📝 Tavsif qo'shish",  callback_data="ap:desc"),
-    ],
-])
+    resize_keyboard=True,
+)
 
 
 def categories_inline(prefix: str = "cat") -> InlineKeyboardMarkup:
