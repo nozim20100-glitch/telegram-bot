@@ -6,7 +6,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 
 from database import init_db
-from handlers import admin, apk_list, start
+from handlers import admin, apk_list, video_list, post_list, start
 
 logging.basicConfig(
     level=logging.INFO,
@@ -26,9 +26,11 @@ async def main() -> None:
     bot = Bot(token=bot_token)
     dp = Dispatcher(storage=MemoryStorage())
 
-    # Tartib muhim: admin → apk_list → start
+    # Tartib muhim: admin → apk_list → video_list → post_list → start
     dp.include_router(admin.router)
     dp.include_router(apk_list.router)
+    dp.include_router(video_list.router)
+    dp.include_router(post_list.router)
     dp.include_router(start.router)
 
     logger.info("Bot ishga tushmoqda...")

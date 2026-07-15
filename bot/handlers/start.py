@@ -14,7 +14,10 @@ async def cmd_start(message: Message) -> None:
 
     await message.answer(
         f"👋 Assalomu alaykum, <b>{ism}</b>!\n\n"
-        "📱 APKlarni ko'rish uchun <b>📱 APKlar</b> tugmasini bosing.",
+        "📱 <b>APKlar</b> — ilovalar yuklab olish\n"
+        "🎬 <b>Videolar</b> — qiziqarli videolar\n"
+        "📝 <b>Yozuvlar</b> — foydali maqolalar\n\n"
+        "Kerakli bo'limni tanlang 👇",
         reply_markup=main_keyboard(user.id),
         parse_mode="HTML",
     )
