@@ -1,15 +1,10 @@
 from aiogram import Router
 from aiogram.filters import CommandStart
-from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import Message
+
+from keyboards import main_keyboard
 
 router = Router()
-
-MAIN_KEYBOARD = ReplyKeyboardMarkup(
-    keyboard=[
-        [KeyboardButton(text="📱 APKlar")],
-    ],
-    resize_keyboard=True,
-)
 
 
 @router.message(CommandStart())
@@ -17,10 +12,9 @@ async def cmd_start(message: Message) -> None:
     user = message.from_user
     ism = user.full_name if user else "Foydalanuvchi"
 
-    matn = (
+    await message.answer(
         f"👋 Assalomu alaykum, <b>{ism}</b>!\n\n"
-        "🤖 Botga xush kelibsiz!\n\n"
-        "📱 Quyidagi menyudan APKlarni yuklab olishingiz mumkin."
+        "📱 APKlarni ko'rish uchun <b>📱 APKlar</b> tugmasini bosing.",
+        reply_markup=main_keyboard(user.id),
+        parse_mode="HTML",
     )
-
-    await message.answer(matn, reply_markup=MAIN_KEYBOARD, parse_mode="HTML")

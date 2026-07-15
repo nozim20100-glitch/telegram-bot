@@ -1,0 +1,66 @@
+from aiogram.types import (
+    ReplyKeyboardMarkup,
+    KeyboardButton,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
+)
+from database import get_all_apks, get_all_categories
+
+ADMIN_ID = 8639222385
+
+
+def main_keyboard(user_id: int) -> ReplyKeyboardMarkup:
+    rows = [[KeyboardButton(text="📱 APKlar")]]
+    if user_id == ADMIN_ID:
+        rows.append([KeyboardButton(text="⚙️ Admin panel")])
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
+
+
+ADMIN_KEYBOARD = ReplyKeyboardMarkup(
+    keyboard=[
+        [KeyboardButton(text="➕ APK qo'shish"),    KeyboardButton(text="📂 Kategoriya yaratish")],
+        [KeyboardButton(text="✏️ APK tahrirlash"),  KeyboardButton(text="🗑 APK o'chirish")],
+        [KeyboardButton(text="🎥 Video qo'shish"),  KeyboardButton(text="📝 Tavsif qo'shish")],
+        [KeyboardButton(text="🔙 Orqaga")],
+    ],
+    resize_keyboard=True,
+)
+
+
+def categories_inline(prefix: str = "cat") -> InlineKeyboardMarkup:
+    cats = get_all_categories()
+    buttons = [
+        [InlineKeyboardButton(text=c["name"], callback_data=f"{prefix}:{c['id']}")]
+        for c in cats
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
+
+
+def apks_inline(prefix: str = "apk") -> InlineKeyboardMarkup:
+    apks = get_all_apks()
+    buttons = [
+        [InlineKeyboardButton(
+            text=f"{a['name']} {'📂 ' + a['category_name'] if a['category_name'] else ''}".strip(),
+            callback_data=f"{prefix}:{a['id']}"
+        )]
+        for a in apks
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
+
+
+def apk_edit_fields_inline(apk_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📝 Nom",        callback_data=f"editfield:{apk_id}:name")],
+        [InlineKeyboardButton(text="📄 Tavsif",     callback_data=f"editfield:{apk_id}:description")],
+        [InlineKeyboardButton(text="🎥 Video",      callback_data=f"editfield:{apk_id}:video_file_id")],
+        [InlineKeyboardButton(text="📦 APK fayl",   callback_data=f"editfield:{apk_id}:file_id")],
+        [InlineKeyboardButton(text="📂 Kategoriya", callback_data=f"editfield:{apk_id}:category_id")],
+        [InlineKeyboardButton(text="❌ Bekor",       callback_data="editcancel")],
+    ])
+
+
+def confirm_delete_inline(apk_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="✅ Ha, o'chir", callback_data=f"delconfirm:{apk_id}"),
+        InlineKeyboardButton(text="❌ Yo'q",       callback_data="delcancel"),
+    ]])

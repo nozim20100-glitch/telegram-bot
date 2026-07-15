@@ -20,14 +20,13 @@ async def main() -> None:
     if not bot_token:
         raise ValueError("BOT_TOKEN muhit o'zgaruvchisi topilmadi!")
 
-    # Ma'lumotlar bazasini ishga tushirish
     init_db()
     logger.info("Ma'lumotlar bazasi tayyor.")
 
     bot = Bot(token=bot_token)
     dp = Dispatcher(storage=MemoryStorage())
 
-    # Handlerlarni ro'yxatdan o'tkazish (tartib muhim)
+    # Tartib muhim: admin → apk_list → start
     dp.include_router(admin.router)
     dp.include_router(apk_list.router)
     dp.include_router(start.router)
