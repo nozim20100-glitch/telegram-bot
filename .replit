@@ -14,13 +14,19 @@ runButton = "Project"
 [[workflows.workflow]]
 name = "Telegram Bot"
 author = "agent"
+mode = "sequential"
+
+[workflows.workflow.metadata]
+outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd bot && python main.py"
+waitForPort = 3000
+router = "path"
 
-[workflows.workflow.metadata]
-outputType = "console"
+[workflows.workflow.tasks.env]
+PORT = "3000"
 
 [[workflows.workflow]]
 name = "artifacts/api-server: API Server"
@@ -83,6 +89,10 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+
+[[ports]]
+localPort = 3000
+externalPort = 3000
 
 [[ports]]
 localPort = 8080

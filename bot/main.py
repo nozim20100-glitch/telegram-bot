@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 
+from aiohttp import web
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 
@@ -14,6 +15,24 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
+# ─── Ping server (UptimeRobot uchun) ─────────────────────────────────────────
+
+async def health(request):
+    return web.Response(text="Bot ishlayapti ✅")
+
+async def run_web_server():
+    port = int(os.environ.get("PORT", 3000))
+    app = web.Application()
+    app.router.add_get("/", health)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logger.info(f"Web server port {port} da ishga tushdi.")
+
+
+# ─── Asosiy bot ───────────────────────────────────────────────────────────────
 
 async def main() -> None:
     bot_token = os.environ.get("BOT_TOKEN")
@@ -32,6 +51,9 @@ async def main() -> None:
     dp.include_router(video_list.router)
     dp.include_router(post_list.router)
     dp.include_router(start.router)
+
+    # Web server va botni parallel ishga tushirish
+    await run_web_server()
 
     logger.info("Bot ishga tushmoqda...")
     await dp.start_polling(bot)
